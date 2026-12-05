@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barbershop Cukur Panggilan — High-Fidelity Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --espresso:#241812;
+  --espresso-2:#33241a;
+  --bark:#4a3527;
+  --cream:#f8f3ea;
+  --parchment:#efe4d4;
+  --paper:#fffdf9;
+  --brass:#b28c4f;
+  --brass-soft:#d9bd8b;
+  --ink:#241a13;
+  --ink-soft:#5c4a3b;
+  --muted:#8d7a67;
+  --line:#d9cab4;
+  --line-soft:#e9dfd0;
+  --ok:#3d6b4f;
+  --ok-bg:#e6efe8;
+  --warn:#8a6a24;
+  --warn-bg:#f6ecd6;
+  --bad:#8c3a2f;
+  --bad-bg:#f7e7e2;
+  --radius:4px;
+  --tap:44px;
+  --shadow-sm:0 1px 2px rgba(58,40,28,.06), 0 2px 6px rgba(58,40,28,.05);
+  --shadow-md:0 2px 4px rgba(58,40,28,.05), 0 10px 24px -8px rgba(58,40,28,.16);
+  --shadow-lg:0 4px 8px rgba(58,40,28,.06), 0 28px 56px -20px rgba(58,40,28,.28);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:#e7ddd0;color:var(--ink);
+  font-family:'DM Sans',system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:'Playfair Display',Georgia,serif;font-weight:600;letter-spacing:-.01em;margin:0}
+button{font-family:inherit}
+
+/* ---------- shell ---------- */
+.topbar{
+  background:var(--espresso);color:var(--cream);padding:14px 22px;
+  display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;
+  border-bottom:3px solid var(--brass);
+}
+.topbar h1{font-size:17px;font-weight:600}
+.topbar .meta{font-size:12.5px;color:#c2ab90}
+.topbar .tag{
+  font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--brass-soft);
+  border:1px solid #5b4331;padding:3px 10px;border-radius:2px;
+}
+.layout{display:flex;gap:30px;padding:26px;max-width:1360px;margin:0 auto;align-items:flex-start}
+.sidebar{width:250px;flex:0 0 250px;position:sticky;top:22px}
+.eyebrow{
+  font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+  font-weight:700;margin:0 0 10px;
+}
+.screenlist{display:flex;flex-direction:column;gap:5px}
+.screenlist button{
+  display:flex;gap:10px;align-items:baseline;text-align:left;width:100%;
+  background:var(--paper);border:1px solid var(--line-soft);border-left:3px solid transparent;
+  border-radius:var(--radius);padding:10px 12px;cursor:pointer;color:var(--ink-soft);font-size:14px;
+  transition:border-color .15s,background .15s,transform .15s;
+}
+.screenlist button:hover{border-color:var(--line);background:#fff;transform:translateX(2px)}
+.screenlist button[aria-current="true"]{
+  border-left-color:var(--brass);background:var(--paper);color:var(--ink);font-weight:500;
+  box-shadow:var(--shadow-sm);
+}
+.screenlist .key{font-size:11px;color:var(--brass);font-weight:700;min-width:12px}
+.panelbox{
+  background:var(--paper);border:1px solid var(--line-soft);border-radius:var(--radius);
+  padding:14px;margin-top:22px;box-shadow:var(--shadow-sm);
+}
+.panelbox label{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 6px}
+.panelbox select{
+  width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:var(--radius);
+  background:#fff;font-family:inherit;font-size:13.5px;color:var(--ink);margin-bottom:14px;
+}
+.panelbox select:last-child{margin-bottom:0}
+.panelbox select:focus{outline:2px solid var(--brass-soft);border-color:var(--brass)}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.5;margin:14px 0 0}
+
+.stage{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:20px}
+.flowstrip{
+  width:100%;max-width:940px;background:var(--paper);border:1px solid var(--line-soft);
+  border-radius:var(--radius);padding:13px 16px;display:flex;flex-wrap:wrap;gap:7px;align-items:center;
+  box-shadow:var(--shadow-sm);
+}
+.flowstrip .step{
+  font-size:12px;color:var(--muted);border:1px solid var(--line-soft);border-radius:2px;
+  padding:4px 11px;background:var(--cream);letter-spacing:.02em;
+}
+.flowstrip .step.on{background:var(--espresso);color:var(--cream);border-color:var(--espresso)}
+.flowstrip .arrow{color:var(--line);font-size:11px}
+
+.device{
+  width:390px;max-width:100%;background:var(--cream);border:1px solid #cbbb9f;
+  border-radius:24px;overflow:hidden;box-shadow:var(--shadow-lg);
+}
+.devicebar{
+  background:#efe5d6;border-bottom:1px solid var(--line);padding:9px 16px;
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;
+}
+.screen{height:716px;overflow-y:auto;background:var(--cream);padding:0 0 26px}
+.screen::-webkit-scrollbar{width:5px}
+.screen::-webkit-scrollbar-thumb{background:#d3c3a9;border-radius:3px}
+.caption{font-size:12.5px;color:var(--muted);text-align:center;max-width:600px;margin:0}
+
+/* ---------- brand bar ---------- */
+.brandbar{
+  background:var(--espresso);color:var(--cream);padding:12px 16px 11px;
+  display:flex;flex-direction:column;align-items:stretch;gap:9px;
+  border-bottom:2px solid var(--brass);
+}
+.brand{display:flex;gap:10px;align-items:center;min-width:0}
+.brand .pole{
+  width:14px;height:14px;border-radius:50%;flex:0 0 auto;
+  background:repeating-linear-gradient(135deg,#f3ece1 0 3px,#8c6a45 3px 6px);
+  box-shadow:0 0 0 1px rgba(255,255,255,.18);
+}
+.brand .wordmark{font-family:'Playfair Display',serif;font-size:15.5px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brandbar nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12px;color:#c2ab90}
+.brandbar nav span{white-space:nowrap}
+.casterbtn{
+  margin-left:auto;flex:0 0 auto;
+  font:600 10.5px/1 'DM Sans',system-ui,sans-serif;letter-spacing:.02em;
+  color:#d6c6ae;background:rgba(217,189,139,.07);
+  border:1px solid rgba(217,189,139,.36);border-radius:3px;
+  padding:0 9px;min-height:32px;cursor:pointer;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.casterbtn:hover,.casterbtn:focus-visible{background:rgba(217,189,139,.15);border-color:var(--brass-soft);color:#fff;outline:none}
+
+/* ---------- hero ---------- */
+.hero{
+  background:
+    radial-gradient(120% 90% at 88% 8%, rgba(178,140,79,.20) 0%, rgba(178,140,79,0) 58%),
+    linear-gradient(168deg, var(--espresso-2) 0%, var(--espresso) 100%);
+  color:var(--cream);padding:30px 20px 28px;position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;right:-58px;top:-58px;width:190px;height:190px;
+  border:1px solid rgba(178,140,79,.28);border-radius:50%;
+}
+.hero::before{
+  content:"";position:absolute;right:-24px;top:-24px;width:122px;height:122px;
+  border:1px solid rgba(178,140,79,.2);border-radius:50%;
+}
+.hero .kicker{
+  font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass-soft);
+  font-weight:700;margin-bottom:12px;
+}
+.hero h2{font-size:29px;line-height:1.16;color:#fff;margin-bottom:12px;max-width:290px}
+.hero p{font-size:14px;color:#d6c6ae;margin:0 0 20px;max-width:300px}
+.hero .rule{width:44px;height:2px;background:var(--brass);margin:0 0 18px}
+.btn{
+  display:block;width:100%;min-height:var(--tap);padding:13px 18px;border-radius:var(--radius);
+  border:1px solid transparent;font-size:15px;font-weight:700;cursor:pointer;
+  transition:transform .12s,box-shadow .18s,background .18s;
+}
+.btn-primary{background:var(--brass);color:#241812;box-shadow:0 2px 4px rgba(0,0,0,.18),0 10px 22px -10px rgba(178,140,79,.6)}
+.btn-primary:hover{background:#c19a5c;transform:translateY(-1px);box-shadow:0 4px 6px rgba(0,0,0,.2),0 16px 30px -12px rgba(178,140,79,.7)}
+.btn-dark{background:var(--espresso);color:var(--cream);box-shadow:var(--shadow-sm)}
+.btn-dark:hover{background:var(--espresso-2);transform:translateY(-1px)}
+.btn-outline{background:var(--paper);color:var(--espresso);border-color:var(--espresso)}
+.btn-outline:hover{background:var(--parchment)}
+.btn:active{transform:translateY(0)}
+.btn:focus-visible,.opt:focus-visible,.slot:focus-visible,.day:focus-visible,.screenlist button:focus-visible,select:focus-visible{
+  outline:2px solid var(--brass);outline-offset:2px;
+}
+
+/* ---------- sections ---------- */
+.section{padding:22px 18px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+.sec-head h3{font-size:19px;color:var(--ink)}
+.sec-head .more{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.sec-rule{height:1px;background:var(--line);margin:0 18px 20px}
+
+/* ---------- service cards ---------- */
+.svc{
+  width:100%;display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;
+  background:var(--paper);border:1px solid var(--line-soft);border-left:3px solid var(--line);
+  border-radius:var(--radius);padding:14px 15px;margin-bottom:10px;cursor:pointer;color:var(--ink);
+  transition:border-color .16s,box-shadow .18s,transform .14s,background .16s;
+}
+.svc:hover{border-color:var(--brass);border-left-color:var(--brass);transform:translateX(2px);box-shadow:var(--shadow-sm)}
+.svc[aria-pressed="true"]{border-color:var(--brass);border-left-color:var(--brass);background:#fff;box-shadow:var(--shadow-md)}
+.svc .nm{font-family:'Playfair Display',serif;font-size:16.5px;font-weight:600;display:block}
+.svc .ds{font-size:12.5px;color:var(--muted);display:block;margin-top:2px}
+.svc .pr{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;text-align:right}
+.svc .pr span{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+.svc .price-tag{
+  display:inline-block;background:var(--parchment);border:1px solid var(--line);
+  border-radius:2px;padding:3px 9px;font-size:13px;color:var(--bark);font-weight:700;
+}
+
+/* ---------- steps ---------- */
+.steps{display:flex;gap:0;margin:0 0 20px;padding:0 18px;border-bottom:1px solid var(--line-soft);background:var(--paper)}
+.steps .s{
+  flex:1;text-align:center;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);padding:13px 2px 11px;border-bottom:2px solid transparent;font-weight:700;
+}
+.steps .s.on{color:var(--espresso);border-bottom-color:var(--brass)}
+.steps .s.done{color:var(--bark);border-bottom-color:var(--line)}
+
+/* ---------- forms ---------- */
+.page{padding:22px 18px 0}
+.page h2{font-size:23px;margin-bottom:6px}
+.page .lede{font-size:13.5px;color:var(--ink-soft);margin:0 0 20px}
+.field{margin-bottom:16px}
+.field .flabel{font-size:13px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.field .flabel .opt{font-weight:400;color:var(--muted);font-size:12px}
+.field .note{font-size:12px;color:var(--muted);margin:0 0 7px;line-height:1.45}
+.input{
+  width:100%;min-height:var(--tap);padding:11px 13px;border:1px solid var(--line);
+  border-radius:var(--radius);background:var(--paper);font-family:inherit;font-size:14.5px;color:var(--ink);
+  transition:border-color .15s,box-shadow .15s;
+}
+.input::placeholder{color:#a8977f}
+.input:focus{outline:none;border-color:var(--brass);box-shadow:0 0 0 3px rgba(178,140,79,.2);background:#fff}
+textarea.input{min-height:78px;resize:vertical;line-height:1.5}
+.err{display:none;color:var(--bad);font-size:12.5px;margin-top:6px;font-weight:500}
+.err.show{display:block}
+
+/* ---------- notice ---------- */
+.notice{
+  border:1px solid var(--line);border-left:3px solid var(--brass);background:var(--parchment);
+  border-radius:var(--radius);padding:12px 14px;font-size:13.5px;color:var(--ink-soft);margin-bottom:16px;
+}
+.notice.ok{background:var(--ok-bg);border-color:#b7cfbd;border-left-color:var(--ok);color:#2c5139}
+.notice.warn{background:var(--warn-bg);border-color:#e0cb9c;border-left-color:var(--warn);color:#6b5220}
+.notice.bad{background:var(--bad-bg);border-color:#e0bcb4;border-left-color:var(--bad);color:#6f2e25}
+
+/* ---------- calendar ---------- */
+.days{display:flex;gap:7px;overflow-x:auto;padding:2px 18px 4px;margin:0 -18px 16px}
+.day{
+  min-width:58px;min-height:58px;border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--paper);cursor:pointer;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:1px;flex:0 0 auto;transition:all .16s;
+}
+.day span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.day b{font-family:'Playfair Display',serif;font-size:17px;font-weight:600;color:var(--ink)}
+.day:hover{border-color:var(--brass);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.day[aria-pressed="true"]{background:var(--espresso);border-color:var(--espresso);box-shadow:var(--shadow-md)}
+.day[aria-pressed="true"] span{color:var(--brass-soft)}
+.day[aria-pressed="true"] b{color:#fff}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot{
+  min-height:var(--tap);border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);
+  font-family:'Playfair Display',serif;font-size:15px;color:var(--ink);cursor:pointer;
+  transition:all .16s;font-weight:600;
+}
+.slot:hover{border-color:var(--brass);background:#fff;transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.slot[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:#241812;box-shadow:var(--shadow-md)}
+.slot.off{border-style:dashed;color:#b3a692;background:transparent;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* ---------- summary ---------- */
+.summary{background:var(--paper);border:1px solid var(--line-soft);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm)}
+.summary .row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:12px 15px;border-bottom:1px solid var(--line-soft)}
+.summary .row:last-child{border-bottom:0}
+.summary .row.total{background:var(--parchment)}
+.summary .k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;flex:0 0 auto}
+.summary .v{font-size:14px;text-align:right;max-width:64%;color:var(--ink)}
+.summary .v.price{font-family:'Playfair Display',serif;font-size:18px;font-weight:600}
+.editrow{display:flex;justify-content:flex-end;margin-top:10px}
+.linkbtn{background:none;border:none;color:var(--bark);font-size:13px;font-weight:700;cursor:pointer;padding:6px 2px;text-decoration:underline;text-underline-offset:3px}
+.linkbtn:hover{color:var(--brass)}
+
+/* ---------- sticky action ---------- */
+.sticky{position:sticky;bottom:0;background:linear-gradient(to top,var(--cream) 62%,rgba(248,243,234,0));padding:18px 18px 4px;margin-top:20px}
+.navrow{display:flex;gap:9px}
+.navrow .btn{flex:1}
+
+/* ---------- status ---------- */
+.statushead{background:var(--espresso);color:var(--cream);padding:26px 18px 24px;text-align:center;border-bottom:3px solid var(--brass)}
+.statushead .glyph{
+  width:52px;height:52px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;
+  justify-content:center;border:1px solid rgba(178,140,79,.5);background:rgba(178,140,79,.12);
+}
+.statushead .glyph svg{width:24px;height:24px;stroke:var(--brass-soft);fill:none;stroke-width:2}
+.statushead h2{font-size:24px;color:#fff;margin-bottom:8px}
+.statushead p{font-size:13.5px;color:#c9b79c;margin:0;max-width:290px;margin-inline:auto}
+.statushead.pending .glyph{border-color:rgba(178,140,79,.55)}
+.statushead.ok .glyph{border-color:rgba(120,180,140,.6);background:rgba(120,180,140,.12)}
+.statushead.ok .glyph svg{stroke:#8fc4a2}
+.statushead.bad .glyph{border-color:rgba(200,120,105,.6);background:rgba(200,120,105,.12)}
+.statushead.bad .glyph svg{stroke:#d99b8f}
+.statusbody{padding:20px 18px 0}
+.codebox{
+  font-family:'DM Sans',monospace;font-size:13.5px;letter-spacing:.1em;text-align:center;
+  border:1px dashed var(--line);background:var(--parchment);border-radius:var(--radius);padding:11px;
+  color:var(--bark);font-weight:500;
+}
+
+/* ---------- footer ---------- */
+.foot{padding:26px 18px 10px;margin-top:22px;border-top:1px solid var(--line);background:#f1e7d8}
+.foot h4{font-size:14px;margin-bottom:8px}
+.foot p{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.foot .fl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:5px 0;border-top:1px solid var(--line-soft)}
+
+/* ---------- how it works ---------- */
+.how{display:flex;flex-direction:column;gap:0}
+.howrow{display:flex;gap:13px;align-items:flex-start;padding:11px 0;border-bottom:1px dashed var(--line)}
+.howrow:last-child{border-bottom:0}
+.howrow .n{
+  width:24px;height:24px;border-radius:50%;background:var(--espresso);color:var(--brass-soft);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:0 0 auto;
+}
+.howrow .t{font-size:14px;color:var(--ink-soft);padding-top:1px}
+.howrow .t b{color:var(--ink);font-weight:700}
+
+@media (max-width:980px){
+  .layout{flex-direction:column;padding:18px}
+  .sidebar{width:100%;position:static}
+  .screenlist{flex-direction:row;overflow-x:auto}
+  .screenlist button{flex:0 0 auto}
+  .panelbox{margin-top:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>Barbershop Cukur Panggilan — High-Fidelity Prototype</h1>
+  <span class="meta">SIMULASI LOKAL — gunakan data fiktif saja. Tidak ada pengiriman atau layanan nyata.</span>
+  <span class="tag">tahap high-fidelity</span>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <p class="eyebrow">Layar Pelanggan</p>
+    <div class="screenlist" id="screenlist"></div>
+
+    <div class="panelbox">
+      <label for="statusVariant">Status booking</label>
+      <select id="statusVariant">
+        <option value="pending">Menunggu konfirmasi</option>
+        <option value="approved">Dikonfirmasi caster</option>
+        <option value="rejected">Ditolak / tidak tersedia</option>
+        <option value="cancelled">Dibatalkan</option>
+      </select>
+
+      <label for="areaVariant">Kondisi area layanan</label>
+      <select id="areaVariant">
+        <option value="inside">Masuk area (default)</option>
+        <option value="outside">Di luar area</option>
+      </select>
+
+      <label for="slotVariant">Kondisi slot</label>
+      <select id="slotVariant">
+        <option value="normal">Ada slot (default)</option>
+        <option value="full">Slot habis</option>
+      </select>
+    </div>
+
+    <p class="hint">Klik layar di atas untuk berpindah. Alur pemesanan aktif dan bisa dicoba dari Beranda sampai Status.</p>
+  </aside>
+
+  <section class="stage">
+    <div class="flowstrip" id="flowstrip"></div>
+    <div class="device">
+      <div class="devicebar">
+        <span id="deviceTitle">Beranda</span>
+        <span>390 × 844</span>
+      </div>
+      <div class="screen" id="screen"></div>
+    </div>
+    <p class="caption">Desain mobile-first. Nama brand, layanan, harga, jam, dan area masih placeholder sampai ada data dari klien.</p>
+  </section>
+</div>
+
+<script>
+const embeddedAdmin = "<!doctype html>\n<html lang=\"id\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Admin Jadwal \u2014 Barbershop</title>\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin><link href=\"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap\" rel=\"stylesheet\">\n<style>\n:root{--espresso:#241812;--espresso2:#33241a;--cream:#f8f3ea;--paper:#fffdf9;--parchment:#efe4d4;--brass:#b28c4f;--brasssoft:#d9bd8b;--ink:#241a13;--soft:#5c4a3b;--muted:#8d7a67;--line:#d9cab4;--line2:#e9dfd0;--ok:#3d6b4f;--bad:#8c3a2f;--shadow:0 10px 28px rgba(58,40,28,.12);--r:5px}*{box-sizing:border-box}body{margin:0;background:#e7ddd0;color:var(--ink);font:15px/1.5 'DM Sans',sans-serif}.bar{background:var(--espresso);color:var(--cream);padding:16px 24px;border-bottom:3px solid var(--brass);display:flex;justify-content:space-between;align-items:center}.brand{font:600 18px 'Playfair Display',serif}.bar small{color:#c2ab90}.wrap{max-width:1160px;margin:auto;padding:28px 20px}.intro{margin-bottom:22px}.intro .kicker{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);font-weight:700}.intro h1{font:600 29px/1.2 'Playfair Display',serif;margin:5px 0}.intro p{color:var(--soft);margin:0}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}.card{background:var(--paper);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;margin-bottom:16px}.card h2{font:600 19px 'Playfair Display',serif;margin:0 0 4px}.desc{font-size:13px;color:var(--muted);margin:0 0 16px}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.day{border:1px solid var(--line);background:#fffaf5;border-radius:var(--r);padding:10px 5px;text-align:center;cursor:pointer;color:var(--soft);font:600 12px 'DM Sans',sans-serif}.day b{display:block;color:var(--ink);font:600 16px 'Playfair Display',serif;margin-top:3px}.day.on{background:var(--espresso);border-color:var(--espresso);color:var(--brasssoft)}.day.on b{color:white}.day.rest{opacity:.62;border-style:dashed}.dow{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-bottom:6px;text-align:center;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em}.timegrid{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chip{border:1px solid var(--line);background:#fffaf5;color:var(--ink);padding:8px 11px;border-radius:3px;font-weight:600;font-size:13px}.chip button{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;padding:0 0 0 7px}.empty{padding:18px;border:1px dashed var(--line);color:var(--muted);font-size:13px;text-align:center;background:#fbf7f1}.addrow{display:flex;gap:8px;margin-top:12px}.input{min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);font:14px 'DM Sans',sans-serif;background:white;color:var(--ink);flex:1}.input:focus{outline:2px solid #e8d6b4;border-color:var(--brass)}button{font-family:inherit}.btn{min-height:44px;padding:10px 15px;border:1px solid transparent;border-radius:var(--r);cursor:pointer;font-weight:700}.primary{background:var(--espresso);color:white}.gold{background:var(--brass);color:var(--espresso)}.outline{background:var(--paper);border-color:var(--line);color:var(--ink)}.toggle{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line2);margin-top:16px}.toggle input{width:18px;height:18px;accent-color:var(--espresso)}.toggle label{font-weight:600}.subtle{font-size:12px;color:var(--muted);margin:2px 0 0}.savebar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px}.saved{font-size:12px;color:var(--ok);font-weight:600}.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.calhead button{background:none;border:1px solid var(--line);border-radius:3px;width:36px;height:36px;cursor:pointer}.month{font:600 17px 'Playfair Display',serif}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.caldow{text-align:center;font-size:10px;color:var(--muted);padding-bottom:4px}.date{min-height:61px;background:#fffaf5;border:1px solid var(--line2);border-radius:3px;padding:6px;text-align:left;color:var(--ink);cursor:pointer;font-size:12px}.date:hover{border-color:var(--brass)}.date.dim{opacity:.4}.date.closed{background:#f6e7e2;color:var(--bad)}.date .mini{display:block;font-size:9px;line-height:1.2;color:var(--muted);margin-top:4px}.date.closed .mini{color:var(--bad)}.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:11px;color:var(--muted)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--brass);margin-right:5px}.dot.red{background:#c67a68}.aside{position:sticky;top:18px}.callout{background:#f3eadc;border-left:3px solid var(--brass);padding:12px 14px;font-size:12.5px;color:var(--soft);margin-top:15px}.override{margin-top:14px}.override h3{font:600 15px 'Playfair Display',serif;margin:0 0 8px}.override .row{display:flex;gap:8px}.override .row input{width:100%}.error{font-size:12px;color:var(--bad);margin-top:5px;display:none}.error.show{display:block}.authnote{font-size:12px;color:var(--muted);margin-top:14px;border-top:1px solid var(--line2);padding-top:12px}\n[hidden]{display:none!important}.booking-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line2);font-size:13px}.booking-row .booking-text{flex:1 1 190px}.booking-row button{min-width:112px;min-height:48px;padding:11px 15px;border:1px solid var(--line);border-radius:5px;font-weight:700;cursor:pointer}.booking-row button.approve{background:var(--ok);border-color:var(--ok);color:#fff}.booking-row button.reject{background:#fff;color:var(--bad);border-color:#d99b8f}.booking-row button:hover{filter:brightness(.95)}\n.loginwrap{min-height:calc(100vh - 62px);display:flex;align-items:center;justify-content:center;padding:30px 18px}\n.logincard{background:var(--paper);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow);padding:32px 26px;width:100%;max-width:410px}\n.logincard .kicker{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);font-weight:700}\n.logincard h1{font:600 26px/1.2 'Playfair Display',serif;margin:6px 0 6px}\n.logincard .lede{font-size:13.5px;color:var(--muted);margin:0 0 22px}\n.logincard .field{margin-bottom:15px}\n.logincard label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}\n.logincard .input{width:100%}\n.logincard .btn{width:100%;margin-top:4px}\n.logincard .err2{font-size:12.5px;color:var(--bad);display:none;margin-top:7px;font-weight:600}\n.logincard .err2.show{display:block}\n.hint2{font-size:12.5px;color:var(--muted);margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)}\n.hint2 code{background:var(--parchment);border:1px solid var(--line);border-radius:3px;padding:1px 6px;font-size:12px}\n.keeprow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft);margin-bottom:4px}\n.keeprow input{width:16px;height:16px;accent-color:var(--espresso)}\n.logoutbtn{background:none;border:1px solid #5b4331;color:var(--brasssoft);border-radius:3px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer}\n.logoutbtn:hover{background:#33241a}\n@media(max-width:800px){.grid{grid-template-columns:1fr}.aside{position:static}.days{gap:4px}.day{padding:9px 2px}.wrap{padding:20px 14px}.card{padding:16px}.bar{padding:14px 16px}.date{min-height:54px;padding:4px}}\n@media(max-width:600px){\n.bar{padding:14px 15px;align-items:flex-start;gap:8px}.bar .brand{font-size:16px;line-height:1.35;max-width:72%}.bar small{font-size:11px;text-align:right;max-width:34%}\n.wrap{padding:18px 12px}.intro{margin-bottom:16px}.intro h1{font-size:25px}.intro p{font-size:13px;line-height:1.45}\n.card{padding:15px 13px;margin-bottom:12px}.days{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.day{min-height:58px;padding:8px 3px;font-size:12px}.day b{font-size:14px}\n.addrow{display:grid;grid-template-columns:1fr;gap:8px}.addrow .btn{width:100%;min-height:48px}\n.chip{min-height:54px;display:inline-flex;align-items:center;padding:5px 5px 5px 12px;gap:10px}.chip button{width:44px;height:44px;border-radius:3px;background:#f2e9df;color:var(--ink);font-size:20px;display:inline-flex;align-items:center;justify-content:center}\n.toggle{align-items:flex-start}.toggle input{min-width:20px;min-height:20px;margin-top:2px}.toggle label{font-size:14px}\n.savebar{align-items:stretch;flex-direction:column}.savebar .btn{width:100%;min-height:48px}.savebar .saved{text-align:center}\n.cal{gap:4px}.date{min-height:54px;padding:4px}.date .mini{font-size:8.5px}\n.override .row .btn{width:100%;min-height:48px}.intro .kicker{font-size:10px}\n}\n</style></head><body>\n<header class=\"bar\"><div class=\"brand\">[Nama Barbershop] <span style=\"color:var(--brasssoft);font:500 12px 'DM Sans',sans-serif\">/ Admin Jadwal</span></div><small id=\"headerStatus\">Pratinjau rancangan \u2014 belum terhubung ke backend</small></header>\n<div id=\"loginView\" class=\"loginwrap\"><div class=\"logincard\"><div class=\"kicker\">Akses Admin</div><h1>Masuk Caster</h1><p class=\"lede\">Kelola slot jadwal dan ketersediaan layanan cukur panggilan.</p><form id=\"loginForm\"><div class=\"field\"><label for=\"loginUser\">Email atau nomor HP</label><input id=\"loginUser\" class=\"input\" type=\"text\" placeholder=\"admin@barbershop.local\" autocomplete=\"username\"></div><div class=\"field\"><label for=\"loginPass\">Kata sandi</label><input id=\"loginPass\" class=\"input\" type=\"password\" placeholder=\"\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\" autocomplete=\"current-password\"></div><div class=\"keeprow\"><input id=\"rememberMe\" type=\"checkbox\"><label for=\"rememberMe\">Tetap masuk</label></div><button class=\"btn primary\" type=\"submit\">Masuk ke dashboard</button><div id=\"loginError\" class=\"err2\">Lengkapi semua isian.</div></form><div class=\"hint2\">Prototipe ini mensimulasikan login. Produk nyata harus memverifikasi kredensial di server.</div></div></div>\n<main id=\"adminMain\" class=\"wrap\" hidden><div class=\"card\"><strong>SIMULASI LOKAL \u2014 jangan masukkan data pribadi atau kredensial asli.</strong><p>Status booking hanya di browser ini; bukan layanan nyata.</p><h2 style=\"font:600 18px 'Playfair Display',serif;margin:14px 0 4px\">Permintaan Booking</h2><p class=\"desc\">Terima, tolak, atau batalkan permintaan pelanggan di bawah ini.</p><div id=\"bookings\"></div></div><div class=\"intro\"><div class=\"kicker\">Pengelolaan Ketersediaan</div><h1>Atur pola mingguan sekali.</h1><p>Slot yang sama otomatis berlaku untuk minggu-minggu berikutnya. Tutup tanggal tertentu hanya jika ada pengecualian.</p></div>\n<div class=\"grid\"><section>\n<div class=\"card\"><h2>Pola Jam Mingguan</h2><p class=\"desc\">Pilih hari, lalu masukkan jam-jam yang ingin ditawarkan kepada pelanggan.</p><div class=\"dow\"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div><div class=\"days\" id=\"weekday\"></div><div style=\"margin-top:17px\"><strong id=\"dayTitle\">Senin</strong><p class=\"subtle\">Slot aktif untuk hari ini</p><div class=\"timegrid\" id=\"slots\"></div><div class=\"addrow\"><input id=\"timeInput\" class=\"input\" type=\"time\" aria-label=\"Jam slot baru\"><button id=\"addTime\" class=\"btn primary\">Tambah jam</button></div><div id=\"timeError\" class=\"error\">Pilih jam yang valid dan belum ada.</div><div class=\"toggle\"><input type=\"checkbox\" id=\"dayOff\"><div><label for=\"dayOff\">Hari ini libur rutin</label><p class=\"subtle\">Jika dicentang, tak ada slot untuk hari ini tiap minggu.</p></div></div><div class=\"savebar\"><span class=\"saved\" id=\"savedMsg\">Perubahan tersimpan di pratinjau</span><button class=\"btn gold\" id=\"savePattern\">Simpan pola</button></div></div></div>\n<div class=\"card\"><div class=\"calhead\"><button id=\"prev\">\u2039</button><div class=\"month\" id=\"monthLabel\"></div><button id=\"next\">\u203a</button></div><p class=\"desc\">Pratinjau hasil pola untuk kalender. Pilih tanggal untuk menutup atau membuka pengecualian.</p><div class=\"cal\" id=\"calendar\"></div><div class=\"legend\"><span><i class=\"dot\"></i>Ada slot mengikuti pola</span><span><i class=\"dot red\"></i>Ditutup untuk tanggal khusus</span></div></div>\n</section><aside class=\"aside\">\n<div class=\"card\"><h2>Pengecualian Tanggal</h2><p class=\"desc\">Pilih tanggal di kalender untuk mengubah ketersediaan satu kali, tanpa mengubah pola mingguan.</p><div id=\"selectedDate\" class=\"empty\">Pilih tanggal pada kalender.</div><div class=\"override\" id=\"overridePanel\" hidden><h3 id=\"overrideTitle\"></h3><div class=\"row\"><button class=\"btn outline\" id=\"toggleDate\">Tutup tanggal ini</button></div><p class=\"subtle\" id=\"overrideNote\"></p></div><div class=\"callout\"><b>Contoh:</b> kalau biasanya Selasa tersedia, tetapi caster libur pada Selasa tertentu, tutup tanggal itu di kalender. Selasa lainnya tetap mengikuti pola.</div><div class=\"authnote\">Akses halaman admin pada produk nyata harus dilindungi login Caster. Login belum dibuat di prototipe ini.</div></div>\n<div class=\"card\"><h2>Ringkasan</h2><p class=\"desc\">Gambaran jadwal rutin berdasarkan pola.</p><div id=\"summary\"></div></div>\n</aside></div></main>\n<script>\nconst names=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];\nconst defaults={patterns:[['09:00','11:00','13:30','16:00'],['09:00','11:00','13:30','16:00'],['09:00','11:00','13:30','16:00'],['09:00','11:00','13:30','16:00'],['09:00','11:00','13:30','16:00'],['10:00','12:00','15:00'],[]],off:[6],closedDates:[],bookings:[]};\nlet saved={...defaults};try{saved={...saved,...JSON.parse(localStorage.getItem('ekoAvailability')||'{}')}}catch(e){}\nconst state={...saved,selectedDay:0,month:new Date(new Date().getFullYear(),new Date().getMonth(),1),selectedDate:null};\nif(!Array.isArray(state.closedDates))state.closedDates=[];if(!Array.isArray(state.bookings))state.bookings=[];\nfunction persist(){try{localStorage.setItem('ekoAvailability',JSON.stringify({patterns:state.patterns,off:state.off,closedDates:state.closedDates,bookings:state.bookings}));return true}catch(e){return false}};\nconst $=id=>document.getElementById(id);\nfunction renderWeek(){ $('weekday').innerHTML=names.map((n,i)=>`<button class=\"day ${state.selectedDay===i?'on':''} ${state.off.includes(i)?'rest':''}\" data-wd=\"${i}\">${n.slice(0,3)}<b>${state.off.includes(i)?'Libur':state.patterns[i].length+' slot'}</b></button>`).join('');document.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{state.selectedDay=+b.dataset.wd;render()});$('dayTitle').textContent=names[state.selectedDay];$('dayOff').checked=state.off.includes(state.selectedDay);$('slots').innerHTML=state.off.includes(state.selectedDay)?'<div class=\"empty\" style=\"width:100%\">Hari libur rutin \u2014 pelanggan tidak melihat slot.</div>':state.patterns[state.selectedDay].length?state.patterns[state.selectedDay].map(t=>`<span class=\"chip\">${t}<button title=\"Hapus ${t}\" data-del=\"${t}\">\u00d7</button></span>`).join(''):'<div class=\"empty\" style=\"width:100%\">Belum ada jam. Tambahkan pilihan jam.</div>';document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{state.patterns[state.selectedDay]=state.patterns[state.selectedDay].filter(t=>t!==b.dataset.del);persist();render()});$('summary').innerHTML=names.map((n,i)=>`<div style=\"display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line2);font-size:12px\"><span>${n}</span><b>${state.off.includes(i)?'Libur':state.patterns[i].join(' \u00b7 ')||'Belum diatur'}</b></div>`).join('')}\nfunction renderCalendar(){const y=state.month.getFullYear(),m=state.month.getMonth();$('monthLabel').textContent=new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(state.month);let html=['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(x=>`<div class=\"caldow\">${x}</div>`).join('');const first=new Date(y,m,1).getDay(),count=new Date(y,m+1,0).getDate();for(let i=0;i<first;i++)html+='<div class=\"date dim\"></div>';for(let d=1;d<=count;d++){const dt=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,wd=(new Date(y,m,d).getDay()+6)%7,closed=state.closedDates.includes(dt)||state.off.includes(wd),slots=closed?[]:state.patterns[wd];html+=`<button class=\"date ${closed?'closed':''}\" data-date=\"${dt}\">${d}<span class=\"mini\">${closed?'Ditutup':slots.length?slots.length+' slot':'Belum diatur'}</span></button>`} $('calendar').innerHTML=html;document.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{state.selectedDate=b.dataset.date;renderCalendar();renderSelected()})}\nfunction renderSelected(){const d=state.selectedDate;if(!d){$('selectedDate').hidden=false;$('overridePanel').hidden=true;return}const [y,m,day]=d.split('-').map(Number),dt=new Date(y,m-1,day),wd=(dt.getDay()+6)%7,closed=state.closedDates.includes(d)||state.off.includes(wd);$('selectedDate').hidden=true;$('overridePanel').hidden=false;$('overrideTitle').textContent=new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(dt);$('toggleDate').disabled=state.off.includes(wd);$('toggleDate').textContent=state.off.includes(wd)?'Libur rutin (ubah pola mingguan)':closed?'Buka tanggal ini':'Tutup tanggal ini';$('overrideNote').textContent=state.off.includes(wd)?'Pola rutin libur; ubah pola mingguan untuk membuka hari ini.':'Pola rutin: '+(state.patterns[wd].join(', ')||'belum ada slot');$('toggleDate').onclick=()=>{if(closed)state.closedDates=state.closedDates.filter(x=>x!==d);else state.closedDates.push(d);persist();renderCalendar();renderSelected()}}\nfunction renderBookings(){const box=$('bookings');box.replaceChildren();const labels={pending:'Menunggu konfirmasi',approved:'Dikonfirmasi',rejected:'Ditolak',cancelled:'Dibatalkan'};state.bookings.slice().reverse().forEach(b=>{const row=document.createElement('div');row.className='booking-row';const info=document.createElement('span');info.className='booking-text';info.textContent=`${b.id} \u00b7 ${b.date} ${b.slot} \u00b7 ${labels[b.status]||b.status}`;row.append(info);if(b.status==='pending'){for(const status of ['approved','rejected']){const btn=document.createElement('button');btn.className=status==='approved'?'approve':'reject';btn.textContent=status==='approved'?'Terima':'Tolak';btn.onclick=()=>{b.status=status;persist();renderBookings()};row.append(btn)}}if(b.status==='approved'){const btn=document.createElement('button');btn.className='reject';btn.textContent='Batalkan';btn.onclick=()=>{if(btn.dataset.armed){b.status='cancelled';persist();renderBookings()}else{btn.dataset.armed='1';btn.textContent='Yakin? Batalkan';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent='Batalkan'}},4000)}};row.append(btn)}box.append(row)});if(!state.bookings.length)box.textContent='Belum ada booking simulasi.'}function render(){renderWeek();renderCalendar();renderSelected();renderBookings()}\nwindow.addEventListener('storage',e=>{if(e.key==='ekoAvailability'&&e.newValue){try{const d=JSON.parse(e.newValue);Object.assign(state,{patterns:d.patterns||state.patterns,off:d.off||state.off,closedDates:d.closedDates||[],bookings:d.bookings||[]});render()}catch(err){}}});\n\n$('dayOff').onchange=e=>{const i=state.selectedDay;if(e.target.checked){if(!state.off.includes(i))state.off.push(i)}else state.off=state.off.filter(x=>x!==i);persist();render()};$('addTime').onclick=()=>{const v=$('timeInput').value;if(!v||state.patterns[state.selectedDay].includes(v)){ $('timeError').classList.add('show');return }state.patterns[state.selectedDay].push(v);state.patterns[state.selectedDay].sort();$('timeInput').value='';$('timeError').classList.remove('show');persist();render()};$('savePattern').onclick=()=>{const ok=persist();$('savedMsg').textContent=ok?'Pola tersimpan & tersinkron ke halaman pelanggan (demo browser)':'Gagal menyimpan (storage tidak tersedia)';setTimeout(()=>$('savedMsg').textContent='Perubahan tersimpan di pratinjau',2200)};$('prev').onclick=()=>{state.month=new Date(state.month.getFullYear(),state.month.getMonth()-1,1);renderCalendar()};$('next').onclick=()=>{state.month=new Date(state.month.getFullYear(),state.month.getMonth()+1,1);renderCalendar()};\nconst auth={logged:!!(window.localStorage&&localStorage.getItem('demoLoggedIn'))};\nfunction applyAuth(){$('loginView').hidden=auth.logged;$('adminMain').hidden=!auth.logged;$('headerStatus').innerHTML=auth.logged?'<button class=\"logoutbtn\" id=\"logoutBtn\">Keluar</button>':'Pratinjau rancangan \u2014 belum terhubung ke backend';if(auth.logged){$('logoutBtn').onclick=()=>{auth.logged=false;try{localStorage.removeItem('demoLoggedIn')}catch(e){}$('loginUser').value='';$('loginPass').value='';applyAuth()}}else{render()}}\n$('loginForm').onsubmit=e=>{e.preventDefault();const u=$('loginUser').value.trim(),p=$('loginPass').value;if(!u||!p){$('loginError').classList.add('show');return}$('loginError').classList.remove('show');auth.logged=true;try{if($('rememberMe').checked)localStorage.setItem('demoLoggedIn','1')}catch(err){}applyAuth()};\napplyAuth();render();\n<\/script></body></html>";
+const SCREENS = [
+  {key:'A', id:'beranda', name:'Beranda',           step:0},
+  {key:'B', id:'layanan', name:'Pilih Layanan',     step:1},
+  {key:'C', id:'lokasi',  name:'Lokasi Pelanggan',  step:2},
+  {key:'D', id:'jadwal',  name:'Tanggal &amp; Jam',   step:3},
+  {key:'E', id:'kontak',  name:'Data Kontak',       step:4},
+  {key:'F', id:'tinjau',  name:'Tinjau Pesanan',    step:5},
+  {key:'G', id:'status', name:'Status Permintaan', step:6},
+  {key:'H', id:'admin',  name:'Buka admin simulasi'}
+];
+const FLOW = ['Layanan','Lokasi','Jadwal','Kontak','Tinjau'];
+
+const state = {
+  screen:'beranda', service:null,
+  address:'', area:'', note:'',
+  day:null, slot:null,
+  name:'', phone:'', extra:'',
+  statusVariant:'pending', areaVariant:'inside', slotVariant:'normal',
+  adminDay:0,
+  offDays:[],
+  adminSlots:{
+    0:['09.00','11.00','13.30','16.00'],
+    1:['10.00','14.00'],
+    2:[],
+    3:['09.00','11.00','15.00','17.00','19.00'],
+    4:['10.00','12.00','16.00'],
+    5:['09.00','10.30','13.00'],
+    6:[]
+  },
+  booked:{},
+  newSlot:''
+};
+
+const services = [
+  {n:'[Nama Layanan 1]', d:'[deskripsi singkat] · [durasi]', p:'[HARGA]'},
+  {n:'[Nama Layanan 2]', d:'[deskripsi singkat] · [durasi]', p:'[HARGA]'},
+  {n:'[Nama Layanan 3]', d:'[deskripsi singkat] · [durasi]', p:'[HARGA]'}
+];
+const days = Array.from({length:7},(_,i)=>{const date=new Date();date.setHours(0,0,0,0);date.setDate(date.getDate()+i+1);const key=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');return {key,d:new Intl.DateTimeFormat('id-ID',{weekday:'short'}).format(date),t:new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short'}).format(date),wd:(date.getDay()+6)%7}});
+const defaultPatterns=[['09:00','11:00','13:30','16:00'],['09:00','11:00','13:30','16:00'],['09:00','11:00','13:30','16:00'],['09:00','11:00','13:30','16:00'],['09:00','11:00','13:30','16:00'],['10:00','12:00','15:00'],[]];
+function shared(){try{return {patterns:defaultPatterns,off:[6],closedDates:[],bookings:[],...JSON.parse(localStorage.getItem('ekoAvailability')||'{}')}}catch(e){return {patterns:defaultPatterns,off:[6],closedDates:[],bookings:[]}}}
+let bookingId=sessionStorage.getItem('demoBookingId');
+function getSharedAvailability(dayIndex){
+  try{
+    const data=shared(),day=days[dayIndex];
+    if(!day || data.off.includes(day.wd)||data.closedDates.includes(day.key))return [];
+    return (data.patterns[day.wd]||[]).map(v=>v.replace(':','.')).filter(slot=>!data.bookings.some(b=>b.date===day.key&&b.slot===slot&&['pending','approved'].includes(b.status)));
+  }catch(e){ return []; }
+}
+
+const el = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const strip = s => String(s==null?'':s).replace(/[\[\]]/g,'');
+
+function buildSidebar(){
+  el('screenlist').innerHTML = SCREENS.map(s=>
+    `<button data-id="${s.id}" aria-current="${s.id===state.screen}"><span class="key">${s.key}</span>${s.name}</button>`
+  ).join('');
+  el('screenlist').querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click',()=>{ state.screen=b.dataset.id; render(); });
+  });
+}
+function buildFlow(){
+  const cur = SCREENS.find(s=>s.id===state.screen);
+  el('flowstrip').innerHTML =
+    FLOW.map((f,i)=>`<span class="step ${cur.step===i+1?'on':''}">${i+1}. ${f}</span>`).join('<span class="arrow">→</span>')
+    + '<span class="arrow">→</span>'
+    + `<span class="step ${cur.step===6?'on':''}">Status</span>`;
+}
+function stepBar(n){
+  return `<div class="steps">${FLOW.map((f,i)=>{
+    const cls = (i+1===n) ? 'on' : (i+1<n ? 'done' : '');
+    return `<span class="s ${cls}">${i+1}. ${f}</span>`;
+  }).join('')}</div>`;
+}
+function brandBar(){
+  return `<div class="brandbar">
+    <div class="brand"><span class="pole"></span><span class="wordmark">[Nama Barbershop]</span></div>
+    <nav><span>Layanan</span><span>Cara Pesan</span><span>Area</span><button type="button" class="casterbtn" data-go="admin">Masuk Caster</button></nav> 
+    <style>.casterbtn{min-height:44px}</style>
+  </div>`;
+}
+function pageHead(title, lede){
+  return `<div class="page">
+    <h2>${title}</h2>
+    <p class="lede">${lede}</p>`;
+}
+function svcCard(x, i){
+  return `<button class="svc" data-service="${esc(x.n)}" aria-pressed="${state.service===x.n}">
+    <span>
+      <span class="nm">${x.n}</span>
+      <span class="ds">${x.d}</span>
+    </span>
+    <span class="pr"><span class="price-tag">${x.p}</span></span>
+  </button>`;
+}
+function summaryRows(){
+  const s = services.find(x=>x.n===state.service);
+  return [
+    ['Layanan', state.service ? strip(state.service) : '—'],
+    ['Tanggal &amp; jam', (state.day!==null && state.slot) ? days[state.day].d+' '+days[state.day].t+' · '+state.slot : '—'],
+    ['Alamat', state.address ? state.address : '—'],
+    ['Kontak', state.name ? state.name+' · '+state.phone : '—'],
+    ['Biaya', s ? s.p : '—']
+  ].map(([k,v])=>`<div class="row"><span class="k">${k}</span><span class="v">${esc(v)}</span></div>`).join('');
+}
+function statusScreen(){
+  const map = {
+    pending:{
+      cls:'pending', title:'Menunggu konfirmasi',
+      body:'Permintaan hanya tersimpan sebagai simulasi lokal; tidak dikirim kepada siapa pun.',
+      glyph:'<svg viewBox="0 0 24 24" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+      cta:'<button class="btn btn-outline" data-go="status">Periksa lagi</button>',
+      hint:'Slot ditahan dalam browser ini sampai admin simulasi menyetujui atau menolak; tidak ada kedaluwarsa otomatis.'
+    },
+    approved:{
+      cls:'ok', title:'Dikonfirmasi caster',
+      body:'Booking disetujui dalam simulasi lokal; tidak ada pemberitahuan nyata.',
+      glyph:'<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+      cta:'<button class="btn btn-outline" data-go="beranda">Kembali ke beranda</button>',
+      hint:'Nomor ini hanya berlaku pada browser dan origin ini.'
+    },
+    rejected:{
+      cls:'bad', title:'Jadwal tidak tersedia',
+      body:'Caster tidak dapat menerima jadwal ini. Silakan pilih tanggal dan jam lain.',
+      glyph:'<svg viewBox="0 0 24 24" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+      cta:'<button class="btn btn-dark" data-go="jadwal">Pilih jadwal lain</button>',
+      hint:'Slot yang ditolak sudah dikembalikan ke daftar tersedia.'
+    },
+    cancelled:{
+      cls:'bad', title:'Pesanan dibatalkan',
+      body:'Pesanan ini dibatalkan dan slot telah dikembalikan ke daftar tersedia.',
+      glyph:'<svg viewBox="0 0 24 24" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/></svg>',
+      cta:'<button class="btn btn-dark" data-go="jadwal">Pilih jadwal lain</button>',
+      hint:'Anda bisa memesan ulang kapan saja selama masih ada slot kosong.'
+    }
+  };
+  const booking=shared().bookings.find(b=>b.id===bookingId);
+  if(!booking)return '<div class="notice">Belum ada booking simulasi pada tab ini.</div>';
+  const v = map[booking.status] || map.pending;
+  return `
+    <div class="statushead ${v.cls}">
+      <div class="glyph">${v.glyph}</div>
+      <h2>${v.title}</h2>
+      <p>${v.body}</p>
+    </div>
+    <div class="statusbody">
+      <p class="eyebrow">Ringkasan Permintaan</p>
+      <div class="summary">${summaryRows()}</div>
+      <div style="margin-top:16px">
+        <p class="eyebrow" style="margin-bottom:7px">Nomor Booking</p>
+        <div class="codebox">${esc(booking.id)} · ${esc(booking.date)} ${esc(booking.slot)}</div>
+      </div>
+      <div class="notice" style="margin-top:16px">${v.hint}</div>
+      ${v.cta}
+      <p class="hint">Status simulasi diperbarui melalui admin pada browser dan origin yang sama; tidak ada Telegram atau WhatsApp.</p>
+    </div>`;
+}
+function render(){
+  const s = SCREENS.find(s=>s.id===state.screen);
+  el('deviceTitle').textContent = `${s.key} · ${strip(s.name)}`;
+  buildFlow();
+  el('screenlist').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current', b.dataset.id===state.screen));
+
+  let html='';
+  switch(state.screen){
+
+    case 'beranda':
+      html = `
+      ${brandBar()}
+      <div class="hero">
+        <div class="kicker">Layanan Cukur Panggilan</div>
+        <h2>Cukur rambut di tempat Anda.</h2>
+        <div class="rule"></div>
+        <p>Barber datang ke lokasi Anda. Pilih layanan, tentukan jadwal, lalu tunggu konfirmasi caster.</p>
+        <button class="btn btn-primary" data-go="layanan">Pesan Sekarang</button>
+      </div>
+
+      <div class="section">
+        <div class="sec-head"><h3>Layanan</h3><span class="more" data-go="layanan">Lihat semua →</span></div>
+      </div>
+      <div class="sec-rule"></div>
+      <div class="section" style="padding-top:0">
+        ${services.map(svcCard).join('')}
+      </div>
+
+      <div class="section">
+        <div class="sec-head"><h3>Cara Pesan</h3></div>
+      </div>
+      <div class="sec-rule"></div>
+      <div class="section" style="padding-top:0">
+        <div class="how">
+          <div class="howrow"><span class="n">1</span><span class="t"><b>Pilih layanan</b> — tentukan jenis cukur yang Anda butuhkan.</span></div>
+          <div class="howrow"><span class="n">2</span><span class="t"><b>Isi alamat &amp; pilih jadwal</b> — kami cek jangkauan area dan slot yang tersedia.</span></div>
+          <div class="howrow"><span class="n">3</span><span class="t"><b>Tunggu konfirmasi</b> — caster menghubungi Anda lewat WhatsApp.</span></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-head"><h3>Area Layanan</h3></div>
+      </div>
+      <div class="sec-rule"></div>
+      <div class="section" style="padding-top:0">
+        <div class="notice">[DAFTAR AREA / KELURAHAN JANGKAUAN — belum ditentukan]</div>
+      </div>
+
+      <div class="foot">
+        <h4>[Nama Barbershop]</h4>
+        <p>[Deskripsi singkat usaha dan layanan cukur panggilan.]</p>
+        <div class="fl"><span>[Kontak]</span><span>[Jam operasional]</span></div>
+      </div>`;
+      break;
+
+    case 'layanan':
+      html = `${stepBar(1)}
+      ${pageHead('Pilih layanan','Harga dan durasi akan tampil setelah klien mengisi datafinal.')}
+      ${services.map(svcCard).join('')}
+      <div class="sticky"><div class="navrow">
+        <button class="btn btn-outline" data-go="beranda">Kembali</button>
+        <button class="btn btn-dark" data-go="lokasi">Lanjut</button>
+      </div></div>`;
+      break;
+
+    case 'lokasi':
+      html = `${stepBar(2)}
+      ${pageHead('Lokasi pelanggan','Alamat ini dipakai caster untuk datang ke tempat Anda.')}
+      <div class="field">
+        <div class="flabel">Alamat lengkap <span class="opt">Wajib</span></div>
+        <input class="input" id="addr" placeholder="[nama jalan, nomor rumah, RT/RW]" value="${esc(state.address)}">
+        <div class="err" id="addr-err">Alamat lengkap wajib diisi.</div>
+      </div>
+      <div class="field">
+        <div class="flabel">Kelurahan / kecamatan <span class="opt">Wajib</span></div>
+        <p class="note">Dipakai untuk pengecekan apakah alamat Anda masuk area layanan.</p>
+        <input class="input" id="area" placeholder="[nama kelurahan]" value="${esc(state.area)}">
+        <div class="err" id="area-err">Kelurahan wajib diisi.</div>
+      </div>
+      <div class="field">
+        <div class="flabel">Patokan / catatan akses <span class="opt">Opsional</span></div>
+        <p class="note">Contoh: pagar warna hitam, naik satu lantai, adaRequired notes.</p>
+        <textarea class="input" id="note" placeholder="[patokan, lantai, akses]">${esc(state.note)}</textarea>
+      </div>
+      <button class="btn btn-outline" id="cekArea">Periksa area layanan</button>
+      <div id="areaResult"></div>
+      <div class="sticky"><div class="navrow">
+        <button class="btn btn-outline" data-go="layanan">Kembali</button>
+        <button class="btn btn-dark" data-go="jadwal">Lanjut</button>
+      </div></div>`;
+      break;
+
+    case 'jadwal':
+      html = `${stepBar(3)}
+      ${pageHead('Pilih tanggal &amp; jam','Slot yang tersedia muncul setelah Anda memilih tanggal.')}
+      <p class="eyebrow" style="margin-bottom:8px">Tanggal</p>
+      <div class="days">
+        ${days.map((x,i)=>`<button class="day" data-day="${i}" aria-pressed="${state.day===i}"><span>${x.d}</span><b>${x.t}</b></button>`).join('')}
+      </div>
+      <p class="eyebrow" style="margin-bottom:8px">Jam Tersedia</p>
+      ${state.day===null
+        ? `<div class="notice">Pilih tanggal dahulu untuk melihat jam yang tersedia.</div>`
+        : (()=>{const available=getSharedAvailability(state.day);return state.slotVariant==='full'||available.length===0
+          ? `<div class="notice bad">Tidak ada slot tersedia untuk tanggal ini. Silakan pilih tanggal lain.</div>`
+          : `<div class="slots">${available.map(s=>`<button class="slot" data-slot="${s}" aria-pressed="${state.slot===s}">${s}</button>`).join('')}</div>
+             <p class="hint" style="margin:9px 0 0">Slot ditampilkan berdasarkan pola jadwal Caster yang tersimpan di browser ini.</p>`})()} 
+      <div class="notice warn" style="margin-top:16px">Jadwal menunggu konfirmasi caster. Slot ditahan sementara setelah pesanan dikirim.</div>
+      <div class="sticky"><div class="navrow">
+        <button class="btn btn-outline" data-go="lokasi">Kembali</button>
+        <button class="btn btn-dark" data-go="kontak">Lanjut</button>
+      </div></div>`;
+      break;
+
+    case 'kontak':
+      html = `${stepBar(4)}
+      ${pageHead('Data kontak','Caster menghubungi Anda lewat WhatsApp untuk memastikan jadwal.')}
+      <div class="field">
+        <div class="flabel">Nama <span class="opt">Wajib</span></div>
+        <input class="input" id="nama" placeholder="[nama lengkap]" value="${esc(state.name)}">
+        <div class="err" id="nama-err">Nama wajib diisi.</div>
+      </div>
+      <div class="field">
+        <div class="flabel">Nomor WhatsApp <span class="opt">Wajib</span></div>
+        <p class="note">Dipakai hanya untuk konfirmasi pesanan, tidak untukbroadcast promosi.</p>
+        <input class="input" id="telp" placeholder="08xxxxxxxxxx" value="${esc(state.phone)}">
+        <div class="err" id="telp-err">Nomor WhatsApp wajib diisi.</div>
+      </div>
+      <div class="field">
+        <div class="flabel">Catatan tambahan <span class="opt">Opsional</span></div>
+        <textarea class="input" id="extra" placeholder="[misal: prefer datang sore]">${esc(state.extra)}</textarea>
+      </div>
+      <div class="sticky"><div class="navrow">
+        <button class="btn btn-outline" data-go="jadwal">Kembali</button>
+        <button class="btn btn-dark" data-go="tinjau">Tinjau pesanan</button>
+      </div></div>`;
+      break;
+
+    case 'tinjau':
+      html = `${stepBar(5)}
+      ${pageHead('Tinjau pesanan','Pastikan data sudah benar sebelum dikirim.')}
+      <div class="summary">${summaryRows()}</div>
+      <div class="editrow"><button class="linkbtn" data-go="layanan">Ubah pilihan</button></div>
+      <div class="notice" style="margin-top:16px">Simulasi saja: setelah dikirim, status menjadi <b>Menunggu konfirmasi</b> di browser ini; tidak ada WhatsApp.</div>
+      <div class="sticky"><button class="btn btn-primary" id="kirim">Kirim permintaan booking</button></div>`;
+      break;
+
+    case 'admin':
+      html = `<div style="padding:12px 16px;background:#efe4d4;font-size:12px;color:#5c4a3b">Simulasi admin di bawah ini menggunakan data lokal browser. Login bukan autentikasi sungguhan; jangan masukkan data asli.</div><iframe title="Simulasi login dan admin jadwal Caster" style="display:block;width:100%;height:650px;border:0;background:#f8f3ea" loading="eager"></iframe><p style="padding:0 16px;font-size:12px"><a href="admin.html" target="_blank" rel="noopener">Buka layar admin penuh jika tampilan tidak muncul</a></p>`;
+      break;
+    case 'status':
+      html = statusScreen();
+      break;
+  }
+  el('screen').innerHTML = html;
+  if(state.screen==='admin') el('screen').querySelector('iframe').srcdoc=embeddedAdmin;
+  wire();
+}
+function wire(){
+  el('screen').querySelectorAll('[data-go]').forEach(b=>{
+    b.addEventListener('click',()=>{ state.screen=b.dataset.go; render(); el('screen').scrollTop=0; });
+  });
+  el('screen').querySelectorAll('[data-service]').forEach(b=>{
+    b.addEventListener('click',()=>{ state.service=b.dataset.service; render(); });
+  });
+  el('screen').querySelectorAll('[data-day]').forEach(b=>{
+    b.addEventListener('click',()=>{ state.day=parseInt(b.dataset.day,10); state.slot=null; render(); });
+  });
+  el('screen').querySelectorAll('[data-slot]').forEach(b=>{
+    b.addEventListener('click',()=>{ state.slot=b.dataset.slot; render(); });
+  });
+  el('screen').querySelectorAll('[data-admin-day]').forEach(b=>{
+    b.addEventListener('click',()=>{ state.adminDay=parseInt(b.dataset.adminDay,10); render(); });
+  });
+  el('screen').querySelectorAll('[data-admin-del]').forEach(b=>{
+    b.addEventListener('click',()=>{
+      state.adminSlots[state.adminDay]=state.adminSlots[state.adminDay].filter(s=>s!==b.dataset.adminDel);
+      render();
+    });
+  });
+  const addBtn = el('add-slot-btn');
+  if(addBtn) addBtn.addEventListener('click',()=>{
+    const v = (el('new-slot-time').value||'').trim();
+    if(/^\d{1,2}[.:]\d{2}$/.test(v)){
+      const t = v.replace('.',':');
+      if(!state.adminSlots[state.adminDay].includes(t)){
+        state.adminSlots[state.adminDay].push(t);
+        state.adminSlots[state.adminDay].sort();
+        render();
+      }
+    }
+  });
+  const offBtn = el('toggle-off');
+  if(offBtn) offBtn.addEventListener('click',()=>{
+    state.offDays = state.offDays.includes(state.adminDay)
+      ? state.offDays.filter(d=>d!==state.adminDay)
+      : [...state.offDays, state.adminDay];
+    render();
+  });
+  const bind = (id,key)=>{ const n=el(id); if(n) n.addEventListener('input',e=>state[key]=e.target.value); };
+  bind('addr','address'); bind('area','area'); bind('note','note');
+  bind('nama','name'); bind('telp','phone'); bind('extra','extra');
+
+  const cek = el('cekArea');
+  if(cek) cek.addEventListener('click',()=>{
+    let ok = true;
+    ['addr','area'].forEach(id=>{
+      const inp=el(id), err=el(id+'-err'), empty=!inp.value.trim();
+      inp.style.borderColor = empty ? 'var(--bad)' : '';
+      if(err) err.classList.toggle('show', empty);
+      if(empty) ok = false;
+    });
+    if(!ok){ el('areaResult').innerHTML = `<div class="notice bad" style="margin-top:14px">Alamat dan kelurahan wajib diisi.</div>`; return; }
+    el('areaResult').innerHTML = state.areaVariant==='outside'
+      ? `<div class="notice bad" style="margin-top:14px">Layanan belum tersedia di area ini. Coba alamat lain atau hubungi caster secara langsung.</div>`
+      : `<div class="notice ok" style="margin-top:14px">Alamat Anda masuk area layanan. Lanjut pilih jadwal.</div>`;
+  });
+
+  const kirim = el('kirim');
+  if(kirim) kirim.addEventListener('click',()=>{
+    if(!state.service||!state.address||!state.area||state.day===null||!state.slot||!state.name||!state.phone){
+      kirim.textContent='Lengkapi semua isian dulu';
+      setTimeout(()=>{kirim.textContent='Kirim permintaan booking';},1800);
+      return;
+    }
+    if(!getSharedAvailability(state.day).includes(state.slot)){kirim.textContent='Slot tidak tersedia; pilih jadwal lain';return}
+    const data=shared();bookingId='DEMO-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);data.bookings.push({id:bookingId,date:days[state.day].key,slot:state.slot,status:'pending'});
+    try{localStorage.setItem('ekoAvailability',JSON.stringify(data));sessionStorage.setItem('demoBookingId',bookingId)}catch(e){kirim.textContent='Gagal menyimpan simulasi';return}
+    state.screen='status'; render(); el('screen').scrollTop=0;
+  });
+}
+el('statusVariant').disabled=true;el('statusVariant').title='Status aktual diubah di admin simulasi';
+window.addEventListener('storage',e=>{if(e.key==='ekoAvailability'&&['status','jadwal'].includes(state.screen))render()});
+el('areaVariant').addEventListener('change',e=>{ state.areaVariant=e.target.value; if(state.screen==='lokasi') render(); });
+el('slotVariant').addEventListener('change',e=>{ state.slotVariant=e.target.value; if(state.screen==='jadwal') render(); });
+
+buildSidebar();
+render();
+</script>
+</body>
+</html>
